@@ -52,7 +52,8 @@ function maxScale(chosen: unknown): number {
   return Number.isFinite(m) ? 1.44 * m : 1.25
 }
 
-function VitalBody({ parts, layout, flow }: { parts?: string[]; layout?: 'column' | 'row'; flow?: boolean }) {
+/** The window itself, for a page that provides the store and the skin itself (the manual). */
+export function VitalBody({ parts, layout, flow }: { parts?: string[]; layout?: 'column' | 'row'; flow?: boolean } = {}) {
   const { mechDone } = useSim()
   const api = useVital()
   const partsBody = usePartsBody(parts, layout, flow)

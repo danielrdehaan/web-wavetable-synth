@@ -170,6 +170,11 @@ export const defaultValue = (key: ValueKey) => DEFAULT_SKIN.values[key] ?? 0
 // (Load Skin...) is kept too, under its own name.
 const CHOSEN_KEY = 'vt-skin'
 const LOADED_KEY = 'vt-skin-loaded'
+
+/** Whether a skin has been chosen in this browser (THEME's choice is kept). */
+export function skinChosen(): boolean {
+  try { return localStorage.getItem(CHOSEN_KEY) !== null } catch { return false }
+}
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 function readLoaded(): Skin | null {

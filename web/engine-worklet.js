@@ -28,7 +28,17 @@ class SynthEngineProcessor extends AudioWorkletProcessor {
     /** The longest render call and message handler since the last stats call, in ms (Date.now: the
      *  worklet scope has no performance.now), so the page can see the audio thread was never held up. */
     this.longest = { block: 0, message: 0 }
+    /** Messages to carry out at a time of the audio clock (`at`, seconds), soonest first: notes a page
+     *  schedules ahead, so their timing doesn't depend on how busy the page is. */
+    this.timed = []
     this.port.onmessage = (e) => {
+      if (e.data.type === 'cancelTimed') { this.timed = []; return }
+      if (typeof e.data.at === 'number') {
+        let i = this.timed.length
+        while (i > 0 && this.timed[i - 1].at > e.data.at) i--
+        this.timed.splice(i, 0, e.data)
+        return
+      }
       if (!this.m) { this.queue.push(e.data); return }
       const t0 = Date.now()
       this.handle(e.data)
@@ -243,7 +253,7 @@ class SynthEngineProcessor extends AudioWorkletProcessor {
       case 'modWheel': m._vs_mod_wheel(msg.value); break
       case 'sustain': m._vs_sustain(msg.on ? 1 : 0); break
       case 'forceShow': this.str('vs_force_show', null, ['string', 'number'], [msg.source, msg.on ? 1 : 0]); break
-      case 'correctToTime': m._vs_correct_to_time(msg.seconds ?? 0); break
+      case 'correctToTime': this.time = msg.seconds ?? 0; m._vs_correct_to_time(this.time); break
       case 'pitchWheel': m._vs_pitch_wheel(msg.value); break
       case 'bpm': m._vs_set_bpm(msg.bpm); break
       case 'set': this.set(msg.id, msg.value); break
@@ -391,6 +401,16 @@ class SynthEngineProcessor extends AudioWorkletProcessor {
     const frames = out[0].length
     for (let off = 0; off < frames; off += BLOCK) {
       const n = Math.min(BLOCK, frames - off)
+      // Timed messages whose moment falls in this block.
+      if (this.timed.length) {
+        const until = currentTime + (off + n) / sampleRate
+        while (this.timed.length && this.timed[0].at < until) this.handle(this.timed.shift())
+      }
+      // Song time, told to the engine before every block as Vital's standalone does (synth_editor.cpp): the
+      // tempo-synced modulators (an LFO in Sync mode, a random source with SYNC on) read their place from it.
+      this.time = this.time ?? 0
+      this.m._vs_correct_to_time(this.time)
+      this.time += n / sampleRate
       this.m._vs_process(n)
       const heap = this.m.HEAPF32
       out[0].set(heap.subarray(this.m._vs_left() >> 2, (this.m._vs_left() >> 2) + n), off)

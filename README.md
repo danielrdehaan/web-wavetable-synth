@@ -24,10 +24,12 @@ made by, endorsed by or affiliated with Vital Audio.
 | `web/demo.html` | Plain engine demo: keyboard, quick controls, all 772 engine controls, preset file loader, scope, a tutorial-style task list. |
 | `web/engine-client.d.ts` | Types for the client. |
 | `app/` | The synth app (Vite + React): the Vital interface from StemShare's Foundations of Synthesis sim (`app/src/sim/`), played by the engine (`app/src/engine/`). |
+| `app/src/manual/` | The manual (`/manual/`): the synth docked beside the text of a page, names in the text that ring the part they name, "What's this?" on any part, and "Your turn" exercises the reader does or watches a cursor do on the real synth. `format.ts` is the pages' format, `checks.ts` what an exercise's step can check, `Manual.tsx` the page. See `docs/manual.md`. |
 | `app/src/embed/` | Framed mode (`?embed=1`): the whole synth or only some of its sections (`parts`, see `app/src/sim/vital/parts.tsx`), and the versioned postMessage protocol a page uses to drive it. See `docs/embed-protocol.md`. |
 | `app/src/sim/vital/skin.tsx` | Vital's skins (`.vitalskin`): each colour and size becomes a `--sk-*` CSS variable, section overrides go on the elements marked `data-skin`, and ADVANCED → THEME picks Auto (Light or Dark with the system's appearance), the bundled Make Things Light and Dark (`app/src/sim/vital/skins/`), Vital's Default, or a skin file the reader loads. A button under the synth downloads the Light and Dark files for desktop Vital. |
 | `web/_headers`, `wrangler.jsonc` | The deployment: its headers (which pages may frame the synth) and its Cloudflare Pages project. |
 | `app/src/engine/EngineSync.tsx` | Keeps the engine matching the interface's state: values, routings, wavetables, LFO shapes, notes. |
+| `tools/manual-*.mjs` | `manual-build.mjs` builds the manual's pages (Markdown, kept outside this repo) into `web/manual/manual.json` and lints them against the synth's own controls; `manual-check.mjs` then has a headless browser walk every exercise (`manual-audit.mjs`); `manual-site.mjs` packages the manual as a folder for another site's path (it is published at makethings.audio/manuals/wavetable-synth/). |
 | `tools/` | `bench.mjs` (realtime factor), `sweep.mjs` (load and play every preset in a folder), `roundtrip.mjs` (save → load every preset in a folder and compare), `render.mjs` (offline render to WAV, matching desktop Vital's `--render`), `cdp.mjs` (headless Chromium over the DevTools protocol, for checks when no visible browser paints), `skinshots.mjs` + `skindiff.py` (every page and overlay in one skin, and a pixel diff between two sets). |
 
 ## Build
@@ -52,7 +54,7 @@ npm run typecheck
 npm run build        # → dist/ (static: host it anywhere that serves .mjs as JavaScript)
 ```
 
-The plain demo is at http://localhost:5291/demo.html in dev.
+The plain demo is at http://localhost:5291/demo.html in dev, and the manual at http://localhost:5291/manual/.
 
 ## Deploy
 

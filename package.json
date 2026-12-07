@@ -8,12 +8,16 @@
     "dev": "vite",
     "build": "tsc -p app/tsconfig.json && vite build",
     "typecheck": "tsc -p app/tsconfig.json",
-    "engine": "./build.sh wasm"
+    "engine": "./build.sh wasm",
+    "manual": "node tools/manual-build.mjs",
+    "manual:check": "node tools/manual-check.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.2",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

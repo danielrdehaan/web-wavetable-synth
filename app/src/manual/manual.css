@@ -1,0 +1,189 @@
+/* The synth's manual (Manual.tsx): the page's text in one column, and the synth docked beside it, staying put
+   while the text scrolls. The page wears the synth's theme: dark unless the Light skin is on. */
+:root {
+  --bg: #111315; --card: #1a1d20; --surface: #16191c; --text: #d0d4d6; --text-h: #f3f4f4; --muted: #8b9196;
+  --border: #2c3135; --primary: #aa88ff; --primary-ink: #c3adff; --primary-soft: rgb(170 136 255 / 0.16); --on-primary: #17121f;
+  color-scheme: dark;
+}
+:root.syn-light {
+  --bg: #f5f4f1; --card: #ffffff; --surface: #eceae5; --text: #33383c; --text-h: #101315; --muted: #697077;
+  --border: #d8d5cd; --primary: #6a4bd8; --primary-ink: #5a3cc4; --primary-soft: rgb(106 75 216 / 0.12); --on-primary: #ffffff;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+
+.syn { display: grid; grid-template-columns: clamp(360px, 30vw, 560px) minmax(0, 1fr); gap: 0 28px; padding: 0 20px 0 28px; }
+.syn a { color: var(--primary-ink); }
+
+/* The contents: a list beside the text where the screen is wide, a sheet over the page anywhere else. */
+.syn-rail { display: none; font-size: 13px; }
+.syn-brand { display: block; font-weight: 700; color: var(--text-h) !important; font-size: 15px; text-decoration: none; }
+.syn-brand span { margin-left: 8px; font-weight: 400; font-size: 13px; color: var(--muted); }
+.syn-brand i { font-style: normal; font-size: 12px; opacity: 0.8; }
+.syn-part { margin: 16px 0 4px; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+a.syn-page { display: block; padding: 3px 8px; border-radius: 5px; color: var(--text); text-decoration: none; }
+a.syn-page:hover { color: var(--text-h); }
+a.syn-page.on { font-weight: 600; color: var(--text-h); background: var(--surface); }
+a.syn-sec-link { display: block; padding: 3px 8px 3px 18px; margin-left: 8px; color: var(--muted); text-decoration: none; border-left: 2px solid transparent; }
+a.syn-sec-link:hover { color: var(--text-h); }
+a.syn-sec-link.on { color: var(--text-h); border-left-color: var(--primary); }
+.syn-rail .syn-rail-close { display: none; }
+.syn-rail.open { display: block; position: fixed; inset: 0 auto 0 0; width: min(360px, 100vw); z-index: 200; overflow-y: auto; padding: 16px 20px 40px; background: var(--bg); border-right: 1px solid var(--border); box-shadow: 0 0 60px rgb(0 0 0 / 0.45); font-size: 14px; overscroll-behavior: contain; }
+.syn-rail.open .syn-rail-close { display: inline-flex; float: right; }
+.syn-rail.open a.syn-page, .syn-rail.open a.syn-sec-link { padding-block: 6px; }
+@media (min-width: 1700px) {
+  .syn { grid-template-columns: 210px clamp(380px, 27vw, 560px) minmax(0, 1fr); }
+  .syn-rail { display: block; position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 18px 0 24px; }
+  .syn-top { display: none !important; }
+}
+
+/* The text. */
+.syn-read { min-width: 0; padding-bottom: 140px; }
+/* The bar over the text: Contents, then the manual's name. It stays at the top while the text scrolls. */
+.syn-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 12px 0 10px; background: var(--bg); border-bottom: 1px solid var(--border); }
+.syn-text { padding-top: 14px; font-size: 16px; line-height: 1.65; }
+.syn-kicker { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.syn-text h1 { font-size: 30px; line-height: 1.2; margin: 0 0 10px; color: var(--text-h); }
+.syn-text h2 { font-size: 20px; margin: 0 0 12px; color: var(--text-h); }
+.syn-text h3 { font-size: 16.5px; margin: 18px 0 8px; color: var(--text-h); }
+.syn-lede p { font-size: 18px; color: var(--muted); }
+.syn-sec { padding: 28px 0 4px; scroll-margin-top: 62px; border-radius: 8px; }
+.syn-sec.flash h2 { animation: syn-flash 2.2s ease-out; }
+@keyframes syn-flash { 0%, 40% { background: var(--primary-soft); } 100% { background: transparent; } }
+.syn-text p, .syn-text ul, .syn-text ol { margin: 0 0 14px; }
+.syn-text ul, .syn-text ol { padding-left: 22px; }
+.syn-text li { margin-bottom: 6px; }
+.syn-text kbd { font: inherit; font-size: 13px; padding: 1px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--card); white-space: nowrap; }
+.syn-term { color: var(--primary-ink); border-bottom: 1px dashed var(--primary); cursor: pointer; border-radius: 3px; outline: none; }
+.syn-term.on, .syn-term:focus-visible { background: var(--primary-soft); border-bottom-style: solid; }
+.syn-term.missing { color: inherit; border-bottom: 1px dotted var(--muted); cursor: default; }
+a.syn-xref { text-decoration: underline; cursor: pointer; }
+.syn-aside { margin: 0 0 14px; padding: 10px 14px; border-left: 3px solid var(--primary); background: var(--card); border-radius: 0 6px 6px 0; font-size: 15px; }
+.syn-aside > p:last-child { margin-bottom: 0; }
+.syn-table { overflow-x: auto; margin: 0 0 14px; }
+.syn-table table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.syn-table th, .syn-table td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+.syn-table th { font-weight: 600; color: var(--text-h); }
+.syn-prevnext { display: flex; justify-content: space-between; gap: 12px; margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border); }
+.syn-prevnext a { display: inline-flex; align-items: center; gap: 8px; color: var(--text-h); text-decoration: none; font-weight: 600; }
+.syn-prevnext a.next { text-align: right; }
+.syn-prevnext i { display: block; font-style: normal; font-weight: 400; font-size: 12px; color: var(--muted); }
+.syn-credit { margin-top: 40px; font-size: 12.5px; color: var(--muted); }
+.syn-note { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+
+/* Buttons and menus of the page itself. */
+.syn-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--text-h); font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; }
+.syn-btn:hover { border-color: var(--primary); }
+.syn-btn.on, .syn-btn.go { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.syn-select { height: 28px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--text-h); font: inherit; font-size: 13px; padding: 0 6px; }
+
+/* The dock: the synth's window as large as the column and the screen's height allow, its bar and a line that
+   says what is being pointed at. */
+.syn-dock { position: sticky; top: 0; align-self: start; height: 100vh; min-width: 0; display: flex; flex-direction: column; padding: 14px 0 10px; }
+.syn-window { position: relative; width: min(100%, calc((100vh - 128px) * var(--syn-aspect))); margin: 0 auto; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px var(--border); }
+.syn-dock.asking .syn-window { box-shadow: 0 0 0 2px var(--primary); }
+.syn-ask { position: absolute; inset: 0; z-index: 40; cursor: help; background: color-mix(in srgb, var(--primary) 7%, transparent); }
+.syn-watch { position: absolute; inset: 0; z-index: 40; cursor: default; }
+.syn-transport { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; font-size: 13px; }
+.syn-gap { flex: 1; }
+.syn-play { min-width: 72px; justify-content: center; }
+.syn-midi { color: var(--muted); font-size: 13px; }
+.syn-midi .app-midi-btn { height: 28px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); color: var(--text-h); font: inherit; font-size: 13px; cursor: pointer; }
+.syn-midi .app-midi-btn:hover { border-color: var(--primary); }
+.syn-caption { margin: 8px 0 0; min-height: 2.9em; max-height: 2.9em; overflow: hidden; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.syn-caption b { color: var(--text-h); margin-right: 8px; }
+.syn-dock.full { position: fixed; inset: 0; z-index: 100; height: auto; padding: 12px 20px 8px; background: var(--bg); }
+.syn-dock.full .syn-window { width: min(100%, calc((100vh - 112px) * var(--syn-aspect))); }
+
+/* A narrow window: the synth on top, the text under it. */
+@media (max-width: 1079px) {
+  .syn { display: flex; flex-direction: column; padding: 0 16px; }
+  .syn-dock { order: -1; height: auto; z-index: 30; margin: 0 -16px; padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .syn-window { width: min(100%, calc(42vh * var(--syn-aspect))); }
+  .syn-caption { min-height: 1.45em; max-height: 1.45em; white-space: nowrap; text-overflow: ellipsis; }
+  .syn-dock.full { margin: 0; }
+  /* The synth is pinned on top here, so the bar pins under it. */
+  .syn-top { top: var(--syn-dock-h, 0px); }
+  .syn-sec { scroll-margin-top: calc(var(--syn-dock-h, 0px) + 62px); }
+}
+
+/* Pointing: the ring round a part, and the hint in "What's this?". */
+.syn-ring { position: fixed; z-index: 2000; border: 2px solid var(--primary); border-radius: 7px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent); pointer-events: none; }
+.syn-tip { position: absolute; left: 0; top: calc(100% + 8px); width: 250px; padding: 8px 10px; border-radius: 7px; background: var(--text-h); color: var(--bg); font-size: 12.5px; line-height: 1.4; }
+.syn-tip b { display: block; }
+.syn-tip i { display: block; margin-top: 3px; opacity: 0.7; font-style: normal; }
+
+/* "Your turn": a section's exercise, and the cursor that walks through it. */
+.syn-ex { margin: 6px 0 14px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.syn-ex.on { border-color: var(--primary); }
+.syn-ex-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 10px; font-size: 15px; color: var(--text-h); }
+.syn-ex-head span { color: var(--muted); }
+.syn-text .syn-steps { list-style: none; padding: 0; margin: 0 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); font-size: 15px; }
+.syn-steps li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; margin: 0; border-bottom: 1px solid var(--border); }
+.syn-steps li:last-child { border-bottom: 0; }
+.syn-tick { flex: none; margin-top: 4px; line-height: 0; color: var(--muted); }
+.syn-steps li.done .syn-tick { color: var(--primary); }
+.syn-steps li.done > div { color: var(--muted); }
+.syn-about { display: block; font-size: 14px; color: var(--muted); }
+.syn-text .syn-ex-done { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 10px; padding: 10px 12px; border-radius: 8px; background: var(--primary-soft); color: var(--text-h); font-size: 15px; }
+.syn-ex-done svg { flex: none; margin-top: 4px; color: var(--primary); }
+.syn-ex-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.syn-ex-hint { font-size: 13px; color: var(--muted); }
+.syn-cursor { position: fixed; z-index: 3000; pointer-events: none; transition: left 0.8s cubic-bezier(0.45, 0, 0.2, 1), top 0.8s cubic-bezier(0.45, 0, 0.2, 1); }
+.syn-cursor.dragging { transition: none; }
+.syn-cursor > svg { display: block; margin: -3px 0 0 -5px; color: var(--text-h); stroke: var(--bg); stroke-width: 1.5; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35)); transition: transform 0.12s; transform-origin: 5px 3px; }
+.syn-cursor.down > svg { transform: scale(0.82); }
+.syn-cursor::before { content: ''; position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--primary); opacity: 0; transform: scale(0.4); transition: opacity 0.15s, transform 0.15s; }
+.syn-cursor.down::before, .syn-cursor.carry::before { opacity: 1; transform: scale(1); }
+.syn-say { position: absolute; left: 22px; top: 22px; width: max-content; max-width: 260px; padding: 7px 10px; border-radius: 8px; background: var(--text-h); color: var(--bg); font-size: 13px; line-height: 1.35; box-shadow: 0 4px 14px rgb(0 0 0 / 0.25); }
+.syn-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.syn-cursor.finished > svg { opacity: 0.35; }
+.syn-cursor.finished .syn-say { display: flex; gap: 8px; align-items: center; padding: 10px 14px; background: var(--primary); color: var(--on-primary); font-size: 14px; animation: syn-pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.syn-cursor.finished .syn-say svg { flex: none; }
+.syn-cursor.finished .syn-say b { display: block; }
+@keyframes syn-pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .syn-cursor.finished .syn-say { animation: none; } .syn-cursor { transition: none; } }
+
+/* Concepts: an idea of synthesis named in the text (a dotted word), and its explanation under the synth. */
+.syn-idea { border-bottom: 2px dotted var(--idea); cursor: help; border-radius: 3px; outline: none; }
+.syn-idea:hover, .syn-idea.on, .syn-idea:focus-visible { background: var(--idea-soft); }
+.syn-idea.missing { border-bottom: 1px dotted var(--muted); cursor: default; }
+:root { --idea: #e0a13a; --idea-soft: rgb(224 161 58 / 0.18); }
+:root.syn-light { --idea: #b7791f; --idea-soft: rgb(183 121 31 / 0.14); }
+.syn-caption i { font-style: normal; opacity: 0.75; }
+.syn-concept-invite { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 0; padding: 10px 12px; border: 1px dashed var(--border); border-radius: 8px; font-size: 13.5px; color: var(--muted); }
+.syn-concept-invite .syn-btn { margin-left: auto; }
+.syn-concept { flex: 1 1 0; min-height: 0; overflow-y: auto; margin-top: 10px; padding: 12px 16px 16px; border: 1px solid var(--border); border-top: 3px solid var(--idea); border-radius: 8px; background: var(--card); font-size: 15px; line-height: 1.6; overscroll-behavior: contain; }
+.syn-concept-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.syn-concept-head .syn-kicker { margin: 0; }
+.syn-concept h2 { font-size: 21px; margin: 0 0 6px; color: var(--text-h); }
+.syn-concept h3 { font-size: 15px; margin: 14px 0 6px; color: var(--text-h); }
+.syn-concept p, .syn-concept ul, .syn-concept ol { margin: 0 0 12px; max-width: 74ch; }
+.syn-concept ul, .syn-concept ol { padding-left: 22px; }
+.syn-concept kbd { font: inherit; font-size: 13px; padding: 1px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--bg); }
+.syn-concept .syn-concept-short { font-size: 16.5px; color: var(--text-h); }
+.syn-concept .syn-ex { max-width: 74ch; background: var(--surface); }
+.syn-concept .syn-steps { list-style: none; padding: 0; margin: 0 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); max-width: none; }
+.syn-concept .syn-ex-done { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; background: var(--primary-soft); color: var(--text-h); }
+.syn-concept-more { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--muted); }
+.syn-concept-more .syn-xref { margin-left: auto; }
+.syn-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; margin: 0 4px 4px 0; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text-h); font: inherit; font-size: 13px; cursor: pointer; }
+.syn-chip:hover { border-color: var(--idea); }
+.syn-concept-group p { max-width: none; }
+/* While a concept is open the synth leaves it room: at least a third of the screen's height. */
+.syn-dock.explaining .syn-window { width: min(100%, calc((100vh - 128px - clamp(230px, 34vh, 460px)) * var(--syn-aspect))); }
+@media (max-width: 1079px) {
+  .syn-concept { position: fixed; left: 0; right: 0; bottom: 0; z-index: 150; max-height: 52vh; margin: 0; border-radius: 12px 12px 0 0; box-shadow: 0 -8px 40px rgb(0 0 0 / 0.35); }
+  .syn-concept-invite { display: none; }
+  .syn-dock.explaining .syn-window { width: min(100%, calc(42vh * var(--syn-aspect))); }
+}
+
+/* Figures: an idea drawn, with sliders that change the drawing. */
+.syn-fig { margin: 4px 0 14px; padding: 10px 12px 8px; max-width: 74ch; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+.syn-fig svg { display: block; width: 100%; height: auto; }
+.syn-fig svg text { font-family: inherit; }
+.syn-fig figcaption { margin-top: 6px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.syn-fig-slider { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13.5px; color: var(--text-h); }
+.syn-fig-slider span { flex: none; min-width: 9em; }
+.syn-fig-slider input { flex: 1; accent-color: var(--primary); }

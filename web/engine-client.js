@@ -86,6 +86,12 @@ export class SynthEngine {
 
   noteOn(note, velocity = 0.8) { this.post({ type: 'noteOn', note, velocity }) }
   noteOff(note) { this.post({ type: 'noteOff', note }) }
+  /** A note on or off at a time of the audio clock (the context's currentTime, seconds): the audio thread
+   *  carries it out in the block that time falls in, however busy the page is. */
+  noteOnAt(note, velocity, at) { this.post({ type: 'noteOn', note, velocity, at }) }
+  noteOffAt(note, at) { this.post({ type: 'noteOff', note, at }) }
+  /** Drops every timed message not yet carried out. */
+  cancelTimed() { this.post({ type: 'cancelTimed' }) }
   /** One raw MIDI message through the engine's MidiManager port (every channel, MPE zones). */
   midi(status, data1 = 0, data2 = 0) { this.post({ type: 'midi', status, data1, data2 }) }
   /** MPE ENABLED: member channels bend, press and slide their own notes. */

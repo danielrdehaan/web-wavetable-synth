@@ -6,12 +6,12 @@ import { noteVelocity } from './velocity'
 // Vital's computer keyboard (standalone/synth_computer_keyboard.cpp): the row A W S E D F T G Y H U J
 // K O L P ; ' plays from C3 (MIDI 48) up at velocity 1.0; Z and X shift an octave (the offset stays in
 // 0 … 120) and release what's held; Space re-syncs tempo-locked modulators to time 0. Ignored while
-// typing in a field.
+// typing in a field. `space: false` leaves the space bar to the page (a page of text scrolls with it).
 
 const LAYOUT = "awsedftgyhujkolp;'"
 const OFFSET = 48
 
-export function ComputerKeyboard() {
+export function ComputerKeyboard({ space = true }: { space?: boolean } = {}) {
   const api = useVital()
   const { engine } = useEngine()
   const setNote = useRef(api.setNote)
@@ -26,7 +26,7 @@ export function ComputerKeyboard() {
     const onDown = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || typing(e)) return
       const key = e.key.toLowerCase()
-      if (key === ' ') { e.preventDefault(); engineRef.current?.correctToTime(0); return }
+      if (key === ' ') { if (space) { e.preventDefault(); engineRef.current?.correctToTime(0) } return }
       if (key === 'z' || key === 'x') {
         const next = Math.max(-4, Math.min(6, octave + (key === 'z' ? -1 : 1)))
         if (next !== octave) { releaseAll(); octave = next }
@@ -57,7 +57,7 @@ export function ComputerKeyboard() {
       window.removeEventListener('blur', releaseAll)
       releaseAll()
     }
-  }, [])
+  }, [space])
 
   return null
 }

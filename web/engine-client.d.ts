@@ -68,6 +68,11 @@ export class SynthEngine {
   watchTotals(names: string[]): void
   noteOn(note: number, velocity?: number): void
   noteOff(note: number): void
+  /** A note on or off at a time of the audio clock (the context's currentTime, seconds). */
+  noteOnAt(note: number, velocity: number, at: number): void
+  noteOffAt(note: number, at: number): void
+  /** Drops every timed message not yet carried out. */
+  cancelTimed(): void
   allNotesOff(): void
   modWheel(value: number): void
   sustain(on: boolean): void

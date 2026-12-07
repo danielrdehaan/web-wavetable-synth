@@ -31,7 +31,15 @@ let heldView: ReadonlySet<number> = new Set()
 let snapshot: { status: Status; inputs: MidiInputInfo[] } = { status, inputs }
 
 const listeners = new Set<() => void>()
-const emit = () => { snapshot = { status, inputs }; heldView = new Set(held); for (const l of listeners) l() }
+/** Notes something other than a MIDI keyboard is playing straight into the engine (the manual's Play
+ *  phrases): the on-screen keys light up for them too. */
+const shown = new Set<number>()
+const emit = () => { snapshot = { status, inputs }; heldView = new Set([...held, ...shown]); for (const l of listeners) l() }
+export function showNote(note: number, on: boolean) {
+  if (on === shown.has(note)) return
+  if (on) shown.add(note); else shown.delete(note)
+  emit()
+}
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
 
 /** The store and engine the bridge writes to (set by MidiBridge). */
