@@ -214,7 +214,10 @@ export function WaveDisplay({ osc, view, on }: { osc: number; view: number; on: 
   // 3D: each channel's frame along its place in the stack (left, then right), then Vital's end caps
   // (drawPosition: right, then left).
   const place = (c: 0 | 1) => {
-    const ft = Math.max(0, Math.min(1, frame[c] / LAST_FRAME))
+    // A lane with no voice to report reads as not-a-number for a moment (a routing just made to the frame):
+    // it takes the other lane's place, so nothing is drawn at NaN.
+    const at = Number.isFinite(frame[c]) ? frame[c] : Number.isFinite(frame[1 - c]) ? frame[1 - c] : 0
+    const ft = Math.max(0, Math.min(1, at / LAST_FRAME))
     const sx = (START_X + FRAME_RANGE_X * ft) * W, sy = (START_Y + FRAME_RANGE_Y * ft) * H
     const x = (t: number) => sx + t * WAVE_RANGE_X * W
     const y = (t: number, v: number) => sy - v * WAVE_HEIGHT * H + t * WAVE_RANGE_Y * H
@@ -235,8 +238,8 @@ export function WaveDisplay({ osc, view, on }: { osc: number; view: number; on: 
     {([1, 0] as const).map((c) => {
       const { x, y } = lanes[c], wave = out[c].wave
       return <g key={c}>
-        <circle cx={x(0)} cy={y(0, wave[0])} r={cap / 2} fill={line} />
-        <circle cx={x(1)} cy={y(1, wave[wave.length - 1])} r={cap / 2} fill={line} />
+        <circle cx={x(0)} cy={y(0, wave[0] ?? 0)} r={cap / 2} fill={line} />
+        <circle cx={x(1)} cy={y(1, wave[wave.length - 1] ?? 0)} r={cap / 2} fill={line} />
       </g>
     })}
   </>

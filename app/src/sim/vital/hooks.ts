@@ -199,7 +199,13 @@ export function valueFromText(p: string, text: string): number | null {
   const f = (x: number) => parseFloat(shown(p, x, false))
   const up = f(hi) >= f(lo)
   for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if ((f(m) < n) === up) lo = m; else hi = m }
-  return (lo + hi) / 2
+  // The search ends on the edge between two readings, and the middle of it can fall on the low side: a stepped
+  // control would round to the step below (12 typed, 11 set), a continuous one read a digit short (70 typed,
+  // 69.99 shown). Take the side that reads as typed.
+  const r = (lo + hi) / 2
+  if (d.scale === 'idx') return [Math.round(r), Math.floor(r), Math.ceil(r)].find((x) => x >= d.min && x <= d.max && f(x) === n) ?? Math.round(r)
+  const step = (d.max - d.min) * 1e-6
+  return [r, Math.min(d.max, r + step), Math.max(d.min, r - step)].find((x) => f(x) === n) ?? r
 }
 
 /** Right-click on a control: Vital's menu for it (SynthSlider::createPopupMenu): default, enter a value,

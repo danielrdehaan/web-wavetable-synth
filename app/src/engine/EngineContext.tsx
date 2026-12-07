@@ -29,7 +29,8 @@ export function EngineProvider({ children }: { children: ReactNode }) {
     // Created inside the gesture so it starts running rather than suspended.
     const ctx = new AudioContext({ latencyHint: 'interactive' })
     setState((s) => ({ ...s, status: 'loading', ctx }))
-    SynthEngine.create(ctx, new URL('/', location.href).href).then((engine) => {
+    // The engine's files sit at the build's base: the site root, or the folder a build was made for.
+    SynthEngine.create(ctx, new URL(import.meta.env.BASE_URL, location.href).href).then((engine) => {
       // Dev only: ?mute keeps the engine running (its displays need it) but silent.
       const mute = import.meta.env.DEV && new URLSearchParams(location.search).has('mute')
       if (mute) { const silent = ctx.createGain(); silent.gain.value = 0; engine.node.connect(silent); silent.connect(ctx.destination) }
